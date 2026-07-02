@@ -63,6 +63,11 @@ Supporting (not the audit target, standard/trivial): `src/interfaces/IPriceOracl
 - **Static-analysis false positives:** "weak PRNG" on `uint32(block.timestamp % 2**32)` (standard
   UniV2 TWAP timestamp truncation), and "timestamp comparison" on 30-min / 6-h windows where miner
   ±15 s drift is immaterial.
+- **`forge build` lint warnings are expected, already reviewed:** `block-timestamp` on the staleness
+  checks in `MedianOracle.sol` (same 30-min/6-h-scale non-issue as above) and `divide-before-multiply`
+  in `test/mocks/MockPulseXPair.sol` — that line deliberately mirrors production Uniswap V2's own
+  `_update()` cumulative-price accumulation (divide-then-multiply is how UQ112x112 TWAPs are
+  actually computed on-chain), not a mock bug.
 
 ## Areas of special concern
 1. Can an attacker move the **median**, or slip a manipulated pool past the **liquidity floor**?
